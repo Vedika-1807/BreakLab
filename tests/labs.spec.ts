@@ -315,3 +315,47 @@ test("copies a receipt replay from Detective into a fresh Tester form", async ({
   ).toBeVisible();
   await expect(page.locator("#Evidence ol li b")).toHaveText(expectedLabels);
 });
+test("reviewer displays reviewed and remaining patch counts and persists them", async ({
+  page,
+}) => {
+  await page.goto("/#/lab/" + coupon + "/reviewer");
+
+  // 0 of 2 initially
+  await expect(
+    page.getByText("0 of 2 patches reviewed · 2 remaining"),
+  ).toBeVisible();
+
+  // Review first patch (lower)
+  await page.getByRole("combobox", { name: "Patch" }).selectOption("lower");
+  await page.getByLabel("Verdict").selectOption("reject");
+  await page.getByRole("combobox", { name: "Reason" }).selectOption("early");
+  await runEvidence(page);
+  await button(page, "Submit review").click();
+
+  await expect(
+    page.getByText("1 of 2 patches reviewed · 1 remaining"),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("option", { name: /· Reviewed/ }),
+  ).toHaveCount(1);
+
+  // Reload to confirm persistence
+  await page.reload();
+  await expect(
+    page.getByText("1 of 2 patches reviewed · 1 remaining"),
+  ).toBeVisible();
+
+  // Review second patch (strict)
+  await page.getByRole("combobox", { name: "Patch" }).selectOption("strict");
+  await page.getByLabel("Verdict").selectOption("approve");
+  await page.getByRole("combobox", { name: "Reason" }).selectOption("integer");
+  await runEvidence(page);
+  await button(page, "Submit review").click();
+
+  await expect(
+    page.getByText("2 of 2 patches reviewed · 0 remaining"),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("option", { name: /· Reviewed/ }),
+  ).toHaveCount(2);
+});

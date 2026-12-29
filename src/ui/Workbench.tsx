@@ -147,6 +147,12 @@ export function Workbench({
     remaining = next(p);
   const patch = lab.candidates.find((c) => c.id === p.candidate)!;
   const decision = p.reviews[p.candidate];
+  const totalPatches = lab.candidates.length;
+  const reviewedCount = lab.candidates.filter(
+    (c) => p.reviews[c.id]?.passed,
+  ).length;
+  const remainingCount = totalPatches - reviewedCount;
+
   const example = lab.fixtures.find((f) => f.id === lab.example)!.actions;
   const isReview = role === "reviewer",
     isDev = role === "developer",
@@ -514,6 +520,13 @@ export function Workbench({
                       ))}
                     </select>
                   </label>
+                  <p>
+                    <small>
+                      {reviewedCount} of {totalPatches} patches reviewed ·{" "}
+                      {remainingCount} remaining
+                    </small>
+                  </p>
+
                   <Diff lab={lab} source={source} />
                   <label>
                     Test case
