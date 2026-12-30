@@ -3,6 +3,10 @@ import { expect, test } from "vitest";
 import { catalog } from "../content";
 import { audit } from "../grading";
 import { report } from "./fixture-report";
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 
 const coupon = catalog.find((lab) => lab.id === "coupon-boundary")!;
 
@@ -194,7 +198,6 @@ test("an invalid reference state points to the event and schema field", async ()
   expect(output).toContain("coupon-boundary/boundary/reference at event 1");
   expect(output).toContain("subtotal");
 });
-
 test("json format returns structured lab, variant, and fixture outcomes", async () => {
   const { status, output } = await report(coupon.id, undefined, {
     format: "json",
@@ -322,3 +325,24 @@ test("the CLI supports --json in either position and rejects unknown flags", () 
   expect(badFlag.stdout).toBe("");
   expect(badFlag.stderr).toContain('Unknown flag "--yaml"');
 });
+
+test("reports unreferenced JavaScript files in a lab folder without hiding valid files", async () => {
+  const tempRoot = mkdtempSync(join(tmpdir(), "breaklab-report-"));
+  try {
+    const clonedDir = join(tempRoot, coupon.id);
+    cpSync(join("labs", coupon.id), clonedDir, { recursive: true });
+    writeFileSync(join(clonedDir, "abandoned.js"), "function step(s) { return s; }\n");
+
+    const { status, output } = await report(coupon.id, [coupon], tempRoot);
+    expect(status).toBe(0);
+    expect(output).toContain("Unreferenced JavaScript files:\n- abandoned.js");
+    expect(output).not.toContain("- original.js");
+    expect(output).not.toContain("- reference.js");
+    for (const candidate of coupon.candidates) {
+      expect(output).not.toContain(`- ${candidate.id}.js`);
+    }
+  } finally {
+    rmSync(tempRoot, { recursive: true, force: true });
+  }
+});
+
