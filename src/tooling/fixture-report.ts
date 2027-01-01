@@ -57,7 +57,6 @@ function findUnreferencedJsFiles(lab: Lab, labsRoot = "labs"): string[] {
 function summarize(lab: Lab) {
   const patches = lab.candidates.map(({ id }) => id);
 
-  const patches = lab.candidates.map(({ id }) => id);
   const variants = ["original", "reference", ...patches];
   const groups = new Map<string, string[]>();
   const fixtures = lab.fixtures.map(({ id, outcomes }) => {
@@ -153,11 +152,9 @@ function format(lab: Lab) {
 export async function report(
   id: string,
   labs = catalog,
-<<<<<<< HEAD
   options: ReportOptions = {},
-=======
   labsRoot = "labs",
->>>>>>> 37c3aa4 (feat(tooling): report unreferenced JavaScript files in lab folders)
+
 ) {
   const lab = labs.find((entry) => entry.id === id);
   if (!lab) {
@@ -167,12 +164,9 @@ export async function report(
   try {
     // The audit proves every declared first mismatch and every reference pass.
     await audit(lab);
-<<<<<<< HEAD
     if (options.format === "json") {
       return { status: 0, output: JSON.stringify(formatJson(lab), null, 2) };
     }
-    return { status: 0, output: format(lab) };
-=======
     const unreferenced = findUnreferencedJsFiles(lab, labsRoot);
     const diagnostic = unreferenced.length
       ? [
@@ -182,7 +176,7 @@ export async function report(
         ].join("\n")
       : "";
     return { status: 0, output: `${format(lab)}${diagnostic}` };
->>>>>>> 37c3aa4 (feat(tooling): report unreferenced JavaScript files in lab folders)
+
   } catch (error) {
     return {
       status: 1,

@@ -338,7 +338,7 @@ Select-String -Path labs\vanishing-cart\view.json -Pattern '"format"'
 npm test -- src/content/catalog.test.ts -t 'audit lab vanishing-cart$'
 ```
 
-To see which fixtures distinguish each patch from the reference, run the local report with your lab ID . If the lab folder contains any extra `.js` file not used as `original.js`, `reference.js`, or a declared candidate in `candidates.json`, the report lists it under `Unreferenced JavaScript files:`. Remove abandoned patches or declare them in `candidates.json` before submitting.
+To see which fixtures distinguish each patch from the reference, run the local report with your lab ID. If the lab folder contains any extra `.js` file not used as `original.js`, `reference.js`, or a declared candidate in `candidates.json`, the report lists it under `Unreferenced JavaScript files:`. Remove abandoned patches or declare them in `candidates.json` before submitting.
 
 ```sh
 npm run report -- coupon-boundary

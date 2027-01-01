@@ -333,7 +333,7 @@ test("reports unreferenced JavaScript files in a lab folder without hiding valid
     cpSync(join("labs", coupon.id), clonedDir, { recursive: true });
     writeFileSync(join(clonedDir, "abandoned.js"), "function step(s) { return s; }\n");
 
-    const { status, output } = await report(coupon.id, [coupon], tempRoot);
+    const { status, output } = await report(coupon.id, [coupon], {}, tempRoot);
     expect(status).toBe(0);
     expect(output).toContain("Unreferenced JavaScript files:\n- abandoned.js");
     expect(output).not.toContain("- original.js");
