@@ -10,6 +10,7 @@ const labs = {
   "remove-cart": "The returning notebook",
   "stale-search": "Stale search",
   "vanishing-cart": "Vanishing cart",
+  "receipt-reset-basket": "Apply resets the basket",
 };
 
 for (const width of [1440, 390]) {
