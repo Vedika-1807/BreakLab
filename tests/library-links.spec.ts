@@ -234,6 +234,11 @@ async function completeVisited(page: Page) {
       action: { type: "add", sku: "notebook" },
       value: "0",
     },
+    "receipt-reset-basket": {
+      field: "discount",
+      action: { type: "subtotal", value: 50100 },
+      value: "5010",
+    },
   };
   await page.evaluate((saved) => {
     for (const key of Object.keys(localStorage)) {
